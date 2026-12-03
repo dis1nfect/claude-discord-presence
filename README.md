@@ -1,15 +1,15 @@
 # Claude Code → Discord Rich Presence
 
-A [Claude Code](https://claude.com/claude-code) plugin that shows your current Claude Code session as an activity on your Discord profile. You choose which **plan**, **model** and **effort level** it displays.
+A [Claude Code](https://claude.com/claude-code) plugin that shows your current Claude Code session as an activity on your Discord profile. You choose which **plan**, **model** and **effort level** it displays, and you can replace the status line with **your own text**.
 
 ```
 Playing Vibe Coding
-Working on my-project                    ← or "Waiting for approval in …" / "Idle in …"
+Working on my-project                    ← or "Waiting for approval in …" / "Idle in …" / your own text
 Fable 5.2 · High Effort · Claude Max 5x  ← model · effort · plan (all up to you)
 01:23 elapsed
 ```
 
-- Live status: **Working** while Claude runs, **Waiting for approval** at a permission prompt, **Idle** when the turn is done
+- Live status: **Working** while Claude runs, **Waiting for approval** at a permission prompt, **Idle** when the turn is done, or a fixed text of your own
 - Pick your plan: Free, Pro, Max 5x, Max 20x, Team, Enterprise, API, or any text
 - Pick your model: Opus, Sonnet, Haiku, Fable, any text, or `auto` (read from the session, follows `/model` switches)
 - Pick your effort level: Low, Medium, High, Extra High, Max, any text, `auto` (read from the session, follows effort changes) or `off`
@@ -86,6 +86,7 @@ The setup asks for your plan, model and effort level and turns the status on. Se
 | `/discord-presence:plan Max 20x` | Set the plan: `Free`, `Pro`, `Max 5x`, `Max 20x`, `Team`, `Enterprise`, `API` or any text |
 | `/discord-presence:model Opus 5.5` | Set the model: `auto`, `Opus 5.5`, `Sonnet 5.5`, `Haiku 5.5`, `Fable 5.2` or any text |
 | `/discord-presence:effort High` | Set the effort level: `auto`, `Low`, `Medium`, `High`, `Extra High`, `Max`, any text, or `off` to hide it |
+| `/discord-presence:details Building cool stuff` | Replace the first line ("Working on my-project") with your own text. Placeholders: `{status}` (Working / Waiting for approval / Idle), `{project}` (folder name). `auto` restores the automatic text |
 | `/discord-presence:status` | Show the current settings and whether the background process is running |
 | `/discord-presence:toggle [on\|off]` | Turn the Discord status on or off |
 
@@ -95,6 +96,7 @@ All settings live in `~/.claude/discord-presence/config.json`. You can change th
 
 ```bash
 node <plugin>/scripts/config.js show                       # print all settings
+node <plugin>/scripts/config.js details "{status} on a secret project"   # custom first line ("auto" = automatic)
 node <plugin>/scripts/config.js set showProject false      # hide the project/folder name
 node <plugin>/scripts/config.js set showElapsed false      # hide the timer
 node <plugin>/scripts/config.js set showPlan false         # hide the plan
@@ -114,6 +116,7 @@ node <plugin>/scripts/config.js restart                    # restart the backgro
 | `model` | `auto` | Model text, or `auto` to detect it |
 | `effort` | `auto` | Effort level (`Low` … `Max` are shown as "High Effort" etc.), any text shown as-is, or `auto` to detect it |
 | `showEffort` | `true` | Show the effort level next to the model |
+| `details` | `""` | Custom first line, up to 128 characters (Discord needs at least 2). Empty = automatic. `{project}` stays empty when `showProject` is `false` |
 | `showProject` | `true` | Show the name of the project folder |
 | `showElapsed` | `true` | Show elapsed time since the session started |
 | `showPlan` | `true` | Show the plan next to the model |
@@ -167,6 +170,7 @@ Optionally delete `~/.claude/discord-presence/`.
    ```
 3. Claude Code neu starten, dann `/discord-presence:setup DEINE_ID` ausführen. Der Befehl fragt nach Abo, Modell und Effort-Level.
 4. Später ändern: `/discord-presence:plan Max 20x`, `/discord-presence:model Opus 5.5` und `/discord-presence:effort High` (jeweils auch `auto`; Effort zusätzlich `off`).
+5. Eigener Text statt „Working on …“: `/discord-presence:details Dein Text` (`auto` stellt den automatischen Text wieder her).
 
 Voraussetzungen: die Discord-Desktop-App, und unter *Einstellungen → Aktivitätsprivatsphäre* muss „Erkannte Aktivitäten mit anderen teilen“ eingeschaltet sein.
 

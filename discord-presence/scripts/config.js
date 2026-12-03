@@ -152,6 +152,23 @@ switch ((cmd || 'show').toLowerCase()) {
     break;
   }
 
+  case 'details':
+  case 'text': {
+    // Custom first line. "auto"/"reset"/"off" goes back to the automatic text.
+    if (!value) fail('Bitte einen Text angeben, oder "auto" für den automatischen Text. Platzhalter: {status}, {project}');
+    if (/^(auto|reset|off|default|aus)$/i.test(value)) {
+      cfg.details = '';
+      C.saveConfig(cfg);
+      console.log('✓ Erste Zeile wieder automatisch (z. B. "Working on <Projekt>")');
+      break;
+    }
+    if (value.length > 128) fail('Der Text darf höchstens 128 Zeichen lang sein.');
+    cfg.details = value;
+    C.saveConfig(cfg);
+    console.log(`✓ Erste Zeile gesetzt: ${printable(cfg.details)}`);
+    break;
+  }
+
   case 'client-id':
   case 'clientid': {
     if (!/^\d{15,22}$/.test(value)) fail('Die Application ID ist eine rein numerische ID aus dem Discord Developer Portal.');
@@ -209,5 +226,5 @@ switch ((cmd || 'show').toLowerCase()) {
     break;
 
   default:
-    fail(`Unbekannter Befehl "${printable(cmd)}". Befehle: show, plan, model, effort, client-id, set, on, off, restart, stop`);
+    fail(`Unbekannter Befehl "${printable(cmd)}". Befehle: show, plan, model, effort, details, client-id, set, on, off, restart, stop`);
 }

@@ -27,6 +27,10 @@ const DEFAULTS = {
   // "auto" = read the effort level from the session transcript; or a preset / any text
   effort: 'auto',
   showEffort: true,
+  // Custom text for the first line under the app name.
+  // Empty = automatic ("Working on <project>", "Idle in <project>", ...).
+  // Placeholders: {status} = Working / Waiting for approval / Idle, {project} = folder name.
+  details: '',
   showProject: true,
   showElapsed: true,
   showPlan: true,
@@ -139,8 +143,17 @@ function isAlive(pid) {
   }
 }
 
+// The daemon refreshes the lock file's timestamp every few seconds (heartbeat).
+// A lock that has not been refreshed for this long belongs to a daemon that is
+// gone, even if its PID now belongs to another program: PIDs are reused, often
+// on Windows, and trusting a stale PID would make `stop`/`restart`/`off` kill
+// an unrelated process.
+const LOCK_STALE_MS = 30 * 1000;
+
 function daemonPid() {
   try {
+    const st = fs.statSync(LOCK_FILE);
+    if (Date.now() - st.mtimeMs > LOCK_STALE_MS) return null;
     const pid = parseInt(fs.readFileSync(LOCK_FILE, 'utf8'), 10);
     return isAlive(pid) ? pid : null;
   } catch {
@@ -180,7 +193,7 @@ function prettyEffort(v) {
 }
 
 module.exports = {
-  BASE_DIR, CONFIG_FILE, SESSIONS_DIR, LOCK_FILE, LOG_FILE,
+  BASE_DIR, CONFIG_FILE, SESSIONS_DIR, LOCK_FILE, LOG_FILE, LOCK_STALE_MS,
   PLANS, MODELS, EFFORTS, DEFAULTS, STALE_MS, prettyEffort,
   ensureDirs, atomicWriteFileSync, readConfigStrict, loadConfig, saveConfig, sleepSync, withFsRetry, isAlive, daemonPid, safeId, prettyModel,
 };

@@ -196,11 +196,25 @@ function buildActivity(cfg, session, count) {
   const project = typeof session.project === 'string' ? session.project : '';
   const where = cfg.showProject && project ? ` on ${project}` : '';
   const whereIn = cfg.showProject && project ? ` in ${project}` : '';
-  const details = {
+  let details = {
     working: `Working${where}`,
     waiting: `Waiting for approval${whereIn}`,
     idle: `Idle${whereIn}`,
   }[session.status] || `Coding${whereIn}`;
+
+  // A custom first line replaces the automatic one.
+  const custom = typeof cfg.details === 'string' ? cfg.details.trim() : '';
+  if (custom) {
+    const statusWord = {
+      working: 'Working', waiting: 'Waiting for approval', idle: 'Idle',
+    }[session.status] || 'Coding';
+    // {project} respects showProject. Replacement functions (not strings) so
+    // "$&", "$1" etc. in a folder name are inserted literally.
+    const projectText = cfg.showProject ? project : '';
+    details = custom
+      .replace(/\{status\}/gi, () => statusWord)
+      .replace(/\{project\}/gi, () => projectText);
+  }
 
   const stateParts = [model];
   if (effort) stateParts.push(effort);
@@ -275,7 +289,10 @@ async function tick() {
   }
 }
 
+let shuttingDown = false;
 function shutdown(reason) {
+  if (shuttingDown) return;
+  shuttingDown = true;
   log('shutdown:', reason);
   disconnect();
   try { if (fs.readFileSync(C.LOCK_FILE, 'utf8').trim() === String(process.pid)) fs.unlinkSync(C.LOCK_FILE); } catch {}
@@ -287,6 +304,24 @@ process.on('SIGTERM', () => shutdown('SIGTERM'));
 process.on('uncaughtException', (e) => log('uncaught:', e.stack || e.message));
 process.on('unhandledRejection', (e) => log('unhandled rejection:', (e && e.stack) || String(e)));
 
+// ---- heartbeat -------------------------------------------------------------
+// Refresh the lock's timestamp so other processes can tell a live daemon from a
+// stale lock whose PID was reused (see LOCK_STALE_MS in common.js). If the lock
+// was removed or taken over by another daemon, step aside so only one runs.
+const HEARTBEAT_MS = 5000;
+function heartbeat() {
+  let owner;
+  try {
+    owner = fs.readFileSync(C.LOCK_FILE, 'utf8').trim();
+  } catch (e) {
+    if (e && e.code === 'ENOENT') shutdown('lock file removed');
+    return; // other errors (e.g. a virus scanner holding the file) are transient
+  }
+  if (owner !== String(process.pid)) return shutdown(`lock taken over by ${owner || '?'}`);
+  try { const now = new Date(); fs.utimesSync(C.LOCK_FILE, now, now); } catch {}
+}
+
 log('daemon started, pid', process.pid);
+setInterval(heartbeat, HEARTBEAT_MS);
 setInterval(tick, TICK_MS);
 tick();

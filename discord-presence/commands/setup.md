@@ -22,9 +22,9 @@ Schritte:
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/config.js" client-id "<ID>"`
 2. **Abo.** Frag mit AskUserQuestion nach dem Abo (Pro, Max 5x, Max 20x, API; "Other" für Free/Team/Enterprise) und setze es mit
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/config.js" plan "<ABO>"`
-3. **Modell.** Frag mit AskUserQuestion nach dem Modell (auto – automatisch erkennen, Opus 5.5, Sonnet 5.5, Haiku 5.5; "Other" für freien Text) und setze es mit
+3. **Modell.** Frag mit AskUserQuestion nach dem Modell (auto – automatisch erkennen, Opus 5.6, Sonnet 5.6, Haiku 5.5; "Other" für Fable 5.2/Mythos 5.2/Mythos 5.1/Mythos 5/Opus 5.5/Sonnet 5.5/freien Text) und setze es mit
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/config.js" model "<MODELL>"`
-4. **Effort-Level.** Frag mit AskUserQuestion nach dem Effort-Level (auto – automatisch erkennen, High, Max, off – nicht anzeigen; "Other" für Low/Medium/Extra High/freien Text) und setze es mit
+4. **Effort-Level.** Frag mit AskUserQuestion nach dem Effort-Level (auto – automatisch erkennen, High, Ultracode, off – nicht anzeigen; "Other" für Low/Medium/Extra High/Max/freien Text) und setze es mit
    `node "${CLAUDE_PLUGIN_ROOT}/scripts/config.js" effort "<EFFORT>"`
 5. Aktiviere den Status: `node "${CLAUDE_PLUGIN_ROOT}/scripts/config.js" on`
 6. Sag dem Nutzer, dass die Discord-Desktop-App laufen muss und unter *Einstellungen → Aktivitätsprivatsphäre* "Aktuelle Aktivität als Statusnachricht teilen" an sein muss. Weitere Befehle: `/discord-presence:plan`, `/discord-presence:model`, `/discord-presence:effort`, `/discord-presence:details` (eigener Text statt "Working on <Projekt>"), `/discord-presence:status`, `/discord-presence:toggle`.

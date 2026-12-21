@@ -10,8 +10,13 @@ const LOCK_FILE = path.join(BASE_DIR, 'daemon.pid');
 const LOG_FILE = path.join(BASE_DIR, 'daemon.log');
 
 const PLANS = ['Free', 'Pro', 'Max 5x', 'Max 20x', 'Team', 'Enterprise', 'API'];
-const MODELS = ['auto', 'Opus 5.5', 'Sonnet 5.5', 'Haiku 5.5', 'Fable 5.2'];
-const EFFORTS = ['auto', 'Low', 'Medium', 'High', 'Extra High', 'Max'];
+const MODELS = [
+  'auto', 'Opus 5.6', 'Opus 5.5', 'Sonnet 5.6', 'Sonnet 5.5', 'Haiku 5.5', 'Fable 5.2',
+  'Mythos 5.2', 'Mythos 5.1', 'Mythos 5',
+];
+// Ultracode is a Claude Code mode on top of an effort level, not a level itself,
+// so "auto" never reports it and it is shown without the "Effort" suffix.
+const EFFORTS = ['auto', 'Low', 'Medium', 'High', 'Extra High', 'Max', 'Ultracode'];
 // Claude Code's effort ids -> display names
 const EFFORT_NAMES = { low: 'Low', medium: 'Medium', high: 'High', xhigh: 'Extra High', max: 'Max' };
 // Session files that have not been touched for this long are considered stale.
@@ -172,7 +177,7 @@ function prettyModel(id) {
   let s = String(id).toLowerCase().replace(/\[.*?\]/g, '').replace(/^.*?claude-/, '');
   s = s.replace(/-v\d+(:\d+)?$/, '').replace(/-\d{8}$/, '');
   const parts = s.split('-');
-  const families = ['opus', 'sonnet', 'haiku', 'fable', 'instant'];
+  const families = ['opus', 'sonnet', 'haiku', 'fable', 'mythos', 'instant'];
   const fam = parts.find((p) => families.includes(p));
   const nums = parts.filter((p) => /^\d+$/.test(p));
   if (!fam) return id;
@@ -188,6 +193,7 @@ function prettyEffort(v) {
   const s = String(v || '').trim();
   if (!s) return '';
   const key = s.toLowerCase().replace(/[\s_-]+/g, '');
+  if (key === 'ultracode') return 'Ultracode';
   const byId = EFFORT_NAMES[key] || EFFORT_NAMES[{ extrahigh: 'xhigh' }[key]];
   return byId ? `${byId} Effort` : s;
 }

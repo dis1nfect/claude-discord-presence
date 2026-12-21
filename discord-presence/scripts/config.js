@@ -2,7 +2,7 @@
 // Settings CLI for the Discord presence plugin.
 //   node config.js show
 //   node config.js plan "Max 20x"
-//   node config.js model "Opus 5.5" | auto
+//   node config.js model "Opus 5.6" | auto
 //   node config.js client-id 123456789012345678
 //   node config.js set <key> <value>
 //   node config.js on | off | restart | stop

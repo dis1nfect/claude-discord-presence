@@ -11,8 +11,8 @@ Fable 5.2 · High Effort · Claude Max 5x  ← model · effort · plan (all up t
 
 - Live status: **Working** while Claude runs, **Waiting for approval** at a permission prompt, **Idle** when the turn is done, or a fixed text of your own
 - Pick your plan: Free, Pro, Max 5x, Max 20x, Team, Enterprise, API, or any text
-- Pick your model: Opus, Sonnet, Haiku, Fable, any text, or `auto` (read from the session, follows `/model` switches)
-- Pick your effort level: Low, Medium, High, Extra High, Max, any text, `auto` (read from the session, follows effort changes) or `off`
+- Pick your model: Opus, Sonnet, Haiku, Fable, Mythos, any text, or `auto` (read from the session, follows `/model` switches)
+- Pick your effort level: Low, Medium, High, Extra High, Max, Ultracode, any text, `auto` (read from the session, follows effort changes) or `off`
 - Several sessions open at once? The most recently active one is shown, and the count appears in the image tooltip
 - No dependencies, only Node.js. Works on Windows, macOS and Linux
 
@@ -84,8 +84,8 @@ The setup asks for your plan, model and effort level and turns the status on. Se
 | --- | --- |
 | `/discord-presence:setup [id]` | Guided setup: Application ID, plan, model, effort |
 | `/discord-presence:plan Max 20x` | Set the plan: `Free`, `Pro`, `Max 5x`, `Max 20x`, `Team`, `Enterprise`, `API` or any text |
-| `/discord-presence:model Opus 5.5` | Set the model: `auto`, `Opus 5.5`, `Sonnet 5.5`, `Haiku 5.5`, `Fable 5.2` or any text |
-| `/discord-presence:effort High` | Set the effort level: `auto`, `Low`, `Medium`, `High`, `Extra High`, `Max`, any text, or `off` to hide it |
+| `/discord-presence:model Opus 5.6` | Set the model: `auto`, `Opus 5.6`, `Opus 5.5`, `Sonnet 5.6`, `Sonnet 5.5`, `Haiku 5.5`, `Fable 5.2`, `Mythos 5.2`, `Mythos 5.1`, `Mythos 5` or any text |
+| `/discord-presence:effort High` | Set the effort level: `auto`, `Low`, `Medium`, `High`, `Extra High`, `Max`, `Ultracode`, any text, or `off` to hide it. `auto` shows the underlying level, so pick `Ultracode` yourself when you use it |
 | `/discord-presence:details Building cool stuff` | Replace the first line ("Working on my-project") with your own text. Placeholders: `{status}` (Working / Waiting for approval / Idle), `{project}` (folder name). `auto` restores the automatic text |
 | `/discord-presence:status` | Show the current settings and whether the background process is running |
 | `/discord-presence:toggle [on\|off]` | Turn the Discord status on or off |
@@ -114,7 +114,7 @@ node <plugin>/scripts/config.js restart                    # restart the backgro
 | `clientId` | `""` | Your Discord Application ID |
 | `plan` | `Pro` | Plan text |
 | `model` | `auto` | Model text, or `auto` to detect it |
-| `effort` | `auto` | Effort level (`Low` … `Max` are shown as "High Effort" etc.), any text shown as-is, or `auto` to detect it |
+| `effort` | `auto` | Effort level (`Low` … `Max` are shown as "High Effort" etc., `Ultracode` as "Ultracode"), any text shown as-is, or `auto` to detect it |
 | `showEffort` | `true` | Show the effort level next to the model |
 | `details` | `""` | Custom first line, up to 128 characters (Discord needs at least 2). Empty = automatic. `{project}` stays empty when `showProject` is `false` |
 | `showProject` | `true` | Show the name of the project folder |
@@ -169,7 +169,7 @@ Optionally delete `~/.claude/discord-presence/`.
    /plugin install discord-presence@claude-discord-presence
    ```
 3. Claude Code neu starten, dann `/discord-presence:setup DEINE_ID` ausführen. Der Befehl fragt nach Abo, Modell und Effort-Level.
-4. Später ändern: `/discord-presence:plan Max 20x`, `/discord-presence:model Opus 5.5` und `/discord-presence:effort High` (jeweils auch `auto`; Effort zusätzlich `off`).
+4. Später ändern: `/discord-presence:plan Max 20x`, `/discord-presence:model Opus 5.6` und `/discord-presence:effort High` (jeweils auch `auto`; Effort zusätzlich `off`).
 5. Eigener Text statt „Working on …“: `/discord-presence:details Dein Text` (`auto` stellt den automatischen Text wieder her).
 
 Voraussetzungen: die Discord-Desktop-App, und unter *Einstellungen → Aktivitätsprivatsphäre* muss „Erkannte Aktivitäten mit anderen teilen“ eingeschaltet sein.
